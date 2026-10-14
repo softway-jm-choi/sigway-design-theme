@@ -1,0 +1,591 @@
+/*
+ * 디자인 토큰의 유일한 정의처다. 컴포넌트는 여기 있는 토큰으로 만든 Tailwind 클래스만 쓴다.
+ * 색·크기는 Codex Desktop(26.928) 실측값이다. 글꼴은 Pretendard를 쓰고, 브랜드 표기만 Geist(font-display)를 쓴다.
+ * shadcn 변수(--background, --card …)는 같은 값을 가리키도록 연결했다.
+ */
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* 터치 기기에서 글자 입력칸에 포커스가 있을 때(화면 키보드가 올라와 있을 때). 하단 탭바처럼 키보드 위에 남으면 자리만 차지하는 것을 숨긴다 */
+@custom-variant typing {
+  @media (pointer: coarse) {
+    body:has(
+        :is(
+          textarea,
+          [contenteditable='true'],
+          input:not(
+            [type='checkbox'],
+            [type='radio'],
+            [type='range'],
+            [type='button'],
+            [type='submit'],
+            [type='file'],
+            [type='color']
+          )
+        ):focus
+      )
+      & {
+      @slot;
+    }
+  }
+}
+
+:root {
+  /* 글꼴: layout.tsx가 불러오는 Pretendard 조각 CSS의 이름 */
+  --font-pretendard: 'Pretendard Variable';
+  /* 좁은 화면에서 패널을 서랍으로 띄울 때 본문을 덮는 어둠 */
+  --scrim: rgba(0, 0, 0, 0.3);
+  /* Codex 면 */
+  --window: #f3f3f3;
+  --panel: #ebebeb;
+  --main: #f4f3f0;
+  --composer: #faf9f6;
+  --bubble: #efeee9;
+  --menu: #faf9f6;
+  /* Codex 글자 */
+  --fg: #0d0d0d;
+  --fg-side: rgba(13, 13, 13, 0.85);
+  /* fg-2·fg-3은 Codex 값(0.55·0.45, 다크 fg-3 0.5)에서 모든 면 대비 4.5:1(WCAG AA) 이상으로 올렸다 */
+  --fg-2: rgba(13, 13, 13, 0.62);
+  --fg-3: rgba(13, 13, 13, 0.58);
+  --fg-menu: rgba(13, 13, 13, 0.5);
+  /* Codex 상태 */
+  --line: rgba(0, 0, 0, 0.08);
+  --row-hover: rgba(0, 0, 0, 0.05);
+  --row-active: rgba(0, 0, 0, 0.08);
+  --input-line: rgba(0, 0, 0, 0.12);
+  --send: #0d0d0d;
+  --send-fg: #ffffff;
+  --accent-blue: #0285ff;
+  --brand: #924ff7;
+  --danger: #e02e2a;
+  --composer-shadow: 0 4px 8px -2px rgba(0, 0, 0, 0.1);
+  --menu-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 8px 24px rgba(0, 0, 0, 0.12);
+  /* 스크롤바: 얇은 반투명 손잡이, 마우스를 올리면 조금 진하게 */
+  --scrollbar: rgba(0, 0, 0, 0.18);
+  --scrollbar-hover: rgba(0, 0, 0, 0.32);
+  /* 문서 형식 아이콘: 형식 계열마다 한 색 */
+  --file-pdf: #e5484d;
+  --file-word: #2f6fed;
+  --file-hwp: #0b9bc4;
+  --file-sheet: #1f9d55;
+  --file-slide: #e8590c;
+  --file-text: #6b7280;
+  --file-code: #8b5cf6;
+  --file-book: #c76a06;
+  /* 문서 조각 위치(쪽 이미지 위 상자): 조각마다 돌아가며 쓰는 6색. 이웃한 조각이 서로 다른 색으로 보이게 색상환에서 고르게 떨어뜨렸다 */
+  --region-1: #2563eb;
+  --region-2: #db2777;
+  --region-3: #059669;
+  --region-4: #d97706;
+  --region-5: #7c3aed;
+  --region-6: #0891b2;
+  /* 통계 추이 차트의 두 계열 (색약 검사 통과 쌍: 좋아요·싫어요, 답변·문서 오류). 생각 단계는 chart-a의 진하기 단계 */
+  --chart-a: #2563eb;
+  --chart-b: #d97706;
+  /* 설정 > 화면 테마 (Codex 모양 화면): 코드 미리보기 면·문법 색·diff 줄 */
+  --code: #f9f9f9;
+  --syntax-key: #8a3ff0;
+  --syntax-var: #a35200;
+  --syntax-str: #8a6100;
+  --syntax-num: #0270d9;
+  --diff-add: rgba(4, 184, 76, 0.16);
+  --diff-del: rgba(250, 66, 62, 0.16);
+  --diff-add-bar: #04b84c;
+  --diff-del-bar: #fa423e;
+  /* 테마 카드 썸네일: 그 테마의 창을 그린 그림이라 지금 테마와 무관하게 같은 색 */
+  --thumb-light: #ececec;
+  --thumb-dark: #5a5a5a;
+  --thumb-paper: #ffffff;
+  --thumb-ink: #2b2b2b;
+  --thumb-split-light: #b9b9b9;
+  --thumb-split-dark: #4a4a4a;
+  --thumb-line: rgba(128, 128, 128, 0.45);
+
+  /* shadcn 이름 → 위 값 */
+  --background: var(--main);
+  --foreground: var(--fg);
+  --card: var(--composer);
+  --card-foreground: var(--fg);
+  --popover: var(--menu);
+  --popover-foreground: var(--fg);
+  --primary: var(--send);
+  --primary-foreground: var(--send-fg);
+  --secondary: var(--bubble);
+  --secondary-foreground: var(--fg);
+  --muted: var(--bubble);
+  --muted-foreground: var(--fg-2);
+  --accent: var(--row-hover);
+  --accent-foreground: var(--fg);
+  --destructive: var(--danger);
+  --border: var(--line);
+  --input: var(--input-line);
+  --ring: var(--accent-blue);
+}
+
+.dark {
+  --scrim: rgba(0, 0, 0, 0.5);
+  --window: #1e2021;
+  --panel: #1a1b1c;
+  --main: #181818;
+  --composer: #363636;
+  --bubble: rgba(50, 50, 50, 0.85);
+  --menu: #2d2d2d;
+  --fg: #ffffff;
+  --fg-side: rgba(255, 255, 255, 0.85);
+  --fg-2: rgba(255, 255, 255, 0.55);
+  --fg-3: rgba(255, 255, 255, 0.53);
+  --fg-menu: rgba(255, 255, 255, 0.5);
+  --line: rgba(255, 255, 255, 0.082);
+  --row-hover: rgba(255, 255, 255, 0.05);
+  --row-active: rgba(255, 255, 255, 0.08);
+  --input-line: #373839;
+  --send: #ffffff;
+  --send-fg: #0d0d0d;
+  --accent-blue: #339cff;
+  --brand: #ad7bf9;
+  --danger: #ff5f5a;
+  --composer-shadow: none;
+  --menu-shadow: 0 0 0 1px rgba(255, 255, 255, 0.082), 0 12px 32px rgba(0, 0, 0, 0.45);
+  --scrollbar: rgba(255, 255, 255, 0.18);
+  --scrollbar-hover: rgba(255, 255, 255, 0.32);
+  --file-pdf: #ff6b70;
+  --file-word: #6b9bff;
+  --file-hwp: #38c5ee;
+  --file-sheet: #45d08a;
+  --file-slide: #ff8f52;
+  --file-text: #a1a1aa;
+  --file-code: #b197fc;
+  --file-book: #fbbf24;
+  --region-1: #60a5fa;
+  --region-2: #f472b6;
+  --region-3: #34d399;
+  --region-4: #fbbf24;
+  --region-5: #a78bfa;
+  --region-6: #22d3ee;
+  --chart-a: #3b82f6;
+  --chart-b: #d97706;
+  --code: #212121;
+  --syntax-key: #ad7bf9;
+  --syntax-var: #ffc300;
+  --syntax-str: #ffd240;
+  --syntax-num: #339cff;
+  --diff-add: rgba(4, 184, 76, 0.18);
+  --diff-del: rgba(250, 66, 62, 0.18);
+  color-scheme: dark;
+}
+
+@theme inline {
+  /* 기본 팔레트·크기 대신 아래 토큰만 쓴다 */
+  --color-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --font-*: initial;
+
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-window: var(--window);
+  --color-panel: var(--panel);
+  --color-scrim: var(--scrim);
+  --color-main: var(--main);
+  --color-composer: var(--composer);
+  --color-bubble: var(--bubble);
+  --color-menu: var(--menu);
+  --color-fg: var(--fg);
+  --color-fg-side: var(--fg-side);
+  --color-fg-2: var(--fg-2);
+  --color-fg-3: var(--fg-3);
+  --color-fg-menu: var(--fg-menu);
+  --color-line: var(--line);
+  --color-row-hover: var(--row-hover);
+  --color-row-active: var(--row-active);
+  --color-input-line: var(--input-line);
+  --color-send: var(--send);
+  --color-send-fg: var(--send-fg);
+  --color-accent-blue: var(--accent-blue);
+  --color-brand: var(--brand);
+  --color-danger: var(--danger);
+  --color-file-pdf: var(--file-pdf);
+  --color-file-word: var(--file-word);
+  --color-file-hwp: var(--file-hwp);
+  --color-file-sheet: var(--file-sheet);
+  --color-file-slide: var(--file-slide);
+  --color-file-text: var(--file-text);
+  --color-file-code: var(--file-code);
+  --color-file-book: var(--file-book);
+  --color-region-1: var(--region-1);
+  --color-region-2: var(--region-2);
+  --color-region-3: var(--region-3);
+  --color-region-4: var(--region-4);
+  --color-region-5: var(--region-5);
+  --color-region-6: var(--region-6);
+  --color-chart-a: var(--chart-a);
+  --color-chart-b: var(--chart-b);
+  --color-code: var(--code);
+  --color-syntax-key: var(--syntax-key);
+  --color-syntax-var: var(--syntax-var);
+  --color-syntax-str: var(--syntax-str);
+  --color-syntax-num: var(--syntax-num);
+  --color-diff-add: var(--diff-add);
+  --color-diff-del: var(--diff-del);
+  --color-thumb-light: var(--thumb-light);
+  --color-thumb-dark: var(--thumb-dark);
+  --color-thumb-paper: var(--thumb-paper);
+  --color-thumb-ink: var(--thumb-ink);
+  --color-thumb-split-light: var(--thumb-split-light);
+  --color-thumb-split-dark: var(--thumb-split-dark);
+  --color-thumb-line: var(--thumb-line);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-pretendard), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: var(--font-geist), var(--font-pretendard), sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Codex 글자 크기: 본문 14px */
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 14px;
+  --text-md: 16px;
+  --text-lg: 18px;
+  --text-xl: 24px;
+  --text-2xl: 28px;
+
+  --font-weight-book: 430;
+  --tracking-tight: -0.02em;
+  --tracking-title: -0.01em;
+  /* 코드 미리보기 줄 높이 (Codex 21.5px) */
+  --leading-snippet: 21.5px;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-row: 12.5px;
+  --radius-item: 15px;
+  --radius-float: 20px;
+  --radius-composer: 22px;
+  --radius-full: 9999px;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  --shadow-composer: var(--composer-shadow);
+  --shadow-menu: var(--menu-shadow);
+  /* diff 줄 왼쪽 3px 막대 (추가 초록, 삭제 빨강) */
+  --shadow-add-bar: inset 3px 0 var(--diff-add-bar);
+  --shadow-del-bar: inset 3px 0 var(--diff-del-bar);
+
+  /* Codex 배치 치수 */
+  --spacing-rail: 52px;
+  --spacing-panel: 288px;
+  --spacing-row: 30px;
+  --spacing-head: 52px;
+  /* 좁은 화면(md 미만)의 하단 탭바 높이와 손가락으로 누르기 좋은 최소 크기 */
+  --spacing-tabbar: 56px;
+  --spacing-touch: 44px;
+  --container-thread: 768px;
+  /* 프로젝트 공유 창: 목록이 늘어도 크기가 바뀌지 않게 고정한다 (좁은 화면에서는 화면 폭에 맞춘다) */
+  --spacing-share: 440px;
+  --spacing-share-tall: 560px;
+  /* 문서 쪽 칸 비율 (A4 세로 210×297). 쪽 이미지를 읽기 전에도 이 크기로 자리를 잡는다 */
+  --aspect-a4: 210 / 297;
+
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  /* 처리 중인 줄 채움: 진행을 따라가는 시간, 소식 사이에 다음 쪽으로 천천히 차는 시간과 곡선 */
+  --duration-fill: 900ms;
+  --duration-creep: 45s;
+  --ease-creep: cubic-bezier(0.1, 0.6, 0.3, 1);
+}
+
+/* 처리 중인 줄 채움 (shared/ui/row-fill): 실제 진행은 부드럽게 따라가고(fill-sweep),
+   소식 사이에도 다음 쪽으로 천천히 찬다(fill-creep). 동작 줄이기면 천천히 차는 막대는 숨긴다 */
+@keyframes row-creep {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@utility fill-sweep {
+  transition: width var(--duration-fill) var(--ease-standard);
+}
+
+@utility fill-creep {
+  transform-box: fill-box;
+  transform-origin: left;
+  animation: row-creep var(--duration-creep) var(--ease-creep) forwards;
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply antialiased;
+    word-break: keep-all;
+    /* 긴 영문·주소(이메일, URL)가 칸을 넘칠 때만 줄을 바꾼다 (break-word는 표·flex의 최소 폭 계산을 바꾸지 않는다) */
+    overflow-wrap: break-word;
+    /* 모바일 Chrome: 안쪽 목록을 끝까지 밀었을 때 문서 전체가 끌려 올라가거나(바운스) 새로고침되지 않게 한다 */
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-window font-sans text-base leading-normal text-fg;
+  }
+  /* Tailwind v4는 버튼 커서를 기본으로 두지 않는다. 누를 수 있는 것은 모두 손가락 커서 */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  [role='menuitem'],
+  [role='menuitemcheckbox'],
+  [role='menuitemradio'],
+  [role='option'],
+  [role='radio']:not(:disabled, [aria-disabled='true']),
+  [role='tab']:not(:disabled, [aria-disabled='true']),
+  [role='checkbox']:not(:disabled, [aria-disabled='true']),
+  [role='switch']:not(:disabled, [aria-disabled='true']),
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled),
+  select:not(:disabled),
+  label[for],
+  summary {
+    cursor: pointer;
+  }
+  /* 끌어서 옮기는 줄(프로젝트 머리 등)도 누를 수 있는 것으로 보인다 */
+  [draggable='true'] {
+    cursor: pointer;
+  }
+  /* 누를 수 없는 단추는 손가락 대신 기본 화살표 */
+  button:disabled,
+  [aria-disabled='true'] {
+    cursor: default;
+  }
+}
+
+/*
+ * 전역 스크롤바: 손잡이(바)만 보이고 바닥·화살표는 없다.
+ * Chrome 121+는 scrollbar-width/scrollbar-color가 있으면 아래 ::-webkit-scrollbar를 무시하고
+ * Windows 기본 스크롤바(위·아래 화살표 포함)를 그린다. 그래서 표준 속성은 webkit 선택자를 모르는 Firefox에만 준다.
+ */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar) transparent;
+  }
+}
+
+/* Chromium·Safari: 6px 둥근 손잡이 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-button {
+  display: none;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  border-radius: var(--radius-full);
+  background: var(--scrollbar);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-hover);
+}
+
+/* sonner 토스트 색: 메뉴 면 토큰을 그대로 쓴다 */
+[data-sonner-toaster] {
+  --normal-bg: var(--menu);
+  --normal-text: var(--fg);
+  --normal-border: var(--line);
+  --border-radius: var(--radius-xl);
+}
+
+/* sonner 토스트 글자: 앱과 같은 Pretendard. 문구는 한 문단 한 줄로 두고, 폭은 문구 길이만큼(화면 폭 안에서) 늘린다.
+   sonner 스타일이 나중에 주입되므로 :root를 붙여 우선한다 */
+:root [data-sonner-toaster] {
+  font-family:
+    var(--font-pretendard),
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+}
+:root [data-sonner-toast][data-styled='true'] {
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  gap: 8px;
+  padding: 12px 16px;
+  font-size: var(--text-sm);
+}
+:root [data-sonner-toast][data-styled='true'] [data-title] {
+  font-weight: 500;
+  line-height: 1.5;
+  /* 폭이 문구 길이(max-content)라 보통은 한 줄이다. 화면 폭을 넘는 긴 문구만 상자 안에서 줄을 바꾼다 */
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0ms !important;
+    transition-duration: 0ms !important;
+  }
+}
+
+/* 노치·홈 막대가 있는 기기(viewport-fit=cover)에서 바닥·위 막대가 시스템 영역에 가리지 않게 띄운다 */
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+/*
+ * 터치 기기의 글자 입력칸은 16px 이상으로 둔다. 더 작으면 iOS(Safari·Chrome)가 포커스할 때 화면을 확대해 배치가 틀어진다.
+ * 레이어 밖에 두어 text-sm 같은 유틸리티보다 우선한다
+ */
+@media (pointer: coarse) {
+  textarea,
+  select,
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='button'], [type='submit']) {
+    font-size: max(var(--text-md), 1em);
+  }
+}
+
+/* 숫자 칸의 기본 위아래 단추를 숨긴다 (옆에 따로 줄이기·늘리기 단추를 둔다) */
+@utility no-spinner {
+  appearance: textfield;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+}
+
+/* 얇은 슬라이더 (설정의 0~1 값): 4px 회색 트랙 + 작은 파란 손잡이. 손잡이 둘레에 옅은 파란 고리 */
+@utility range-slim {
+  appearance: none;
+  height: 16px;
+  background: transparent;
+  cursor: pointer;
+
+  &::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: var(--radius-full);
+    background: var(--input-line);
+  }
+  &::-moz-range-track {
+    height: 4px;
+    border-radius: var(--radius-full);
+    background: var(--input-line);
+  }
+  &::-moz-range-progress {
+    height: 4px;
+    border-radius: var(--radius-full);
+    background: var(--accent-blue);
+  }
+  &::-webkit-slider-thumb {
+    appearance: none;
+    margin-top: -5px;
+    width: 14px;
+    height: 14px;
+    border-radius: var(--radius-full);
+    background: var(--accent-blue);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent-blue) 22%, transparent);
+    transition: box-shadow 150ms;
+  }
+  &::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: var(--accent-blue);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent-blue) 22%, transparent);
+  }
+  &:focus-visible {
+    outline: none;
+  }
+  &:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 5px color-mix(in oklab, var(--accent-blue) 35%, transparent);
+  }
+}
+
+/* 터치 기기: 모양과 배치는 그대로 두고 누르는 영역만 넓힌다 (높이 20px 남짓인 스위치·칩·탭·글자 링크) */
+@utility touch-hit {
+  @media (pointer: coarse) {
+    position: relative;
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -12px -6px;
+    }
+  }
+}
+
+/* 긴 목록의 화면 밖 행은 그리지 않는다 (react.md R19). 크기는 마지막으로 그린 값을 기억하고 처음엔 짐작값을 쓴다 */
+@utility offscreen-row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto var(--spacing-row);
+}
+
+@utility offscreen-message {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 160px;
+}
+
+/* 쪽 썸네일: 높이만 짐작한다. 폭은 칸이 정하고(세로 목록은 늘이기, 가로 띠는 w-20),
+   가로 띠에서 그리지 않은 칸이 띠를 키우지 않도록 실제 칸(약 128px)보다 낮게 둔다 */
+@utility offscreen-thumb {
+  content-visibility: auto;
+  contain-intrinsic-size: none auto 120px;
+}
+
+/* 창(Dialog)은 화면보다 길어지지 않는다. 위아래 1rem씩 남기고 넘치면 창 안에서 스크롤한다 (dvh: 화면 키보드만큼 줄어든 높이) */
+@utility max-h-dialog {
+  max-height: calc(100dvh - 2rem);
+}
+
+/* 찾기 같은 띄운 패널(Popover)은 24rem까지만 자라고, 화면에 남은 높이가 그보다 작으면 거기에 맞춘다 */
+@utility max-h-popover {
+  max-height: min(24rem, var(--radix-popover-content-available-height));
+}
+
+/* 검색 칸의 브라우저 기본 지우기(×) 단추를 숨긴다 (테마와 어울리지 않고 닫기 단추로 오해하기 쉽다) */
+@utility search-bare {
+  &::-webkit-search-cancel-button {
+    appearance: none;
+  }
+}
