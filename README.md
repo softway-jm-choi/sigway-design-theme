@@ -17,7 +17,7 @@ pnpm typecheck && pnpm lint && pnpm test:all
 
 ## 규칙
 
-코드를 만지기 전에 `AGENTS.md`와 `docs/`(structure · data · react · constants · style · assets · security · testing · deploy · libraries · sources)를 읽습니다. `AGENTS.md`는 ai_sigway 루트 규칙을 그대로 옮긴 것이라 `backend/` 이야기가 섞여 있습니다. 이 저장소에는 frontend만 있습니다.
+코드를 바꾸기 전에 [프런트엔드 작업 지침](AGENTS.md)에서 작업에 맞는 문서를 찾습니다. 제품에 연결한 API 서버와 배포 대상은 해당 제품의 지침에서 확인합니다.
 
 ## 제품 이름 바꾸기
 
