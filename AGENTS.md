@@ -29,7 +29,7 @@
 
 ## 작업 분리
 
-- 작업 브랜치는 `dev`에서 분기해 `dev`로 병합한다. `main`에 직접 푸시하지 않는다. 운영 배포가 설정된 제품은 담당자가 명시적으로 요청한 `dev → main` PR만 CI 통과 후 merge commit으로 병합한다.
+- 작업 브랜치는 `dev`에서 분기해 `dev`로 병합한다. `main`에 직접 푸시하지 않는다. 운영 배포가 설정된 제품은 사용자가 해당 PR 병합을 명시적으로 요청한 경우에만 `dev → main` PR을 CI 통과 뒤 merge commit으로 병합한다.
 - 작업별로 worktree를 분리한다. `node_modules`를 복사하거나 정션으로 공유하지 않는다. 병합한 자기 작업만 정리한다.
 - 일회성 스크립트는 저장소 밖에 두고 재사용할 스크립트만 `scripts/`에 두어 `package.json`에 등록한다.
 - 커밋은 작업 단위로 나눈다. `📝Docs: Clarify the theme setup`처럼 gitmoji, 대문자로 시작하는 유형, 영어 한 문장을 쓴다. 레거시 제거는 `🔥Remove`로 분리한다.
